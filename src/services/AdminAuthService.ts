@@ -1,4 +1,4 @@
-import { ADMIN_AUTH_CONFIG } from '../config/AdminAuthConfig';
+import { ADMIN_AUTH_CONFIG } from '../config/AdminAuthConfig.js';
 
 export interface AdminAuthResult {
   authenticated: boolean;

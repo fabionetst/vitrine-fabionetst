@@ -1,9 +1,9 @@
-import { ProdutoItem } from '../models/ProdutoItem';
-import type { IProdutosRepository } from '../services/produtosService';
-import type { LojaAfiliado } from '../types/produto';
-import { ClipboardHelper } from '../utils/ClipboardHelper';
-import { Icones } from '../utils/Icones';
-import { CartaoProduto, type StatusCopia } from './CartaoProduto';
+import { ProdutoItem } from '../models/ProdutoItem.js';
+import type { IProdutosRepository } from '../services/produtosService.js';
+import type { LojaAfiliado } from '../types/produto.js';
+import { ClipboardHelper } from '../utils/ClipboardHelper.js';
+import { Icones } from '../utils/Icones.js';
+import { CartaoProduto, type StatusCopia } from './CartaoProduto.js';
 
 const TODOS = 'Todas';
 const ORDEM_LOJAS: readonly LojaAfiliado[] = ['Shopee', 'Mercado Livre'];
@@ -392,7 +392,7 @@ export class VitrineApp {
 
     if (this.produtos.length === 0) {
       const code = document.createElement('code');
-      code.textContent = 'public/produtos.json';
+      code.textContent = 'data/produtos.json';
 
       const painelVazio = this.criarPainelEstado({
         icone: Icones.imagem(),

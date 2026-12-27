@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Gerenciador de Produtos — fabionetst</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/admin.css" />
   </head>
   <body>
     <div id="admin-login-screen" class="login-screen">
@@ -49,7 +51,7 @@
           <button id="admin-login-submit" type="submit" class="btn btn-primario">
             Entrar
           </button>
-          <a href="/" class="btn btn-secundario">Voltar para vitrine</a>
+          <a href="./index.html" class="btn btn-secundario">Voltar para vitrine</a>
         </form>
       </div>
     </div>
@@ -63,20 +65,39 @@
           </span>
           <h1 class="vitrine-titulo">Gerenciador da Vitrine</h1>
           <p class="vitrine-subtitulo">
-            Adicione, edite ou remova produtos direto em <code>public/produtos.json</code>.
+            Edite os produtos, clique em <strong>Baixar produtos.json</strong> e substitua
+            <code>data/produtos.json</code> no projeto para publicar.
           </p>
         </div>
 
         <div class="admin-header-acoes">
-          <button id="btn-baixar-json" type="button" class="btn btn-secundario">
+          <label class="btn btn-secundario" for="input-importar-json">
+            Importar JSON
+          </label>
+          <input
+            id="input-importar-json"
+            type="file"
+            accept=".json,application/json"
+            class="sr-only"
+          />
+          <button id="btn-recarregar" type="button" class="btn btn-secundario">
+            Recarregar original
+          </button>
+          <button id="btn-baixar-json" type="button" class="btn btn-primario">
             Baixar produtos.json
           </button>
-          <a href="/" class="btn btn-primario">Ver vitrine</a>
+          <a href="./index.html" class="btn btn-secundario">Ver vitrine</a>
           <button id="btn-logout" type="button" class="btn btn-perigo-suave">
             Sair
           </button>
         </div>
       </header>
+
+      <div id="status-rascunho" class="admin-aviso aviso-rascunho" hidden>
+        Há alterações salvas apenas neste navegador. Clique em
+        <strong>Baixar produtos.json</strong> e substitua
+        <code>data/produtos.json</code> no repositório para publicar.
+      </div>
 
       <div id="admin-aviso" class="admin-aviso" role="status" aria-live="polite" hidden></div>
 
@@ -222,6 +243,6 @@
       </main>
     </div>
 
-    <script type="module" src="/src/admin.ts"></script>
+    <script type="module" src="./js/admin.js"></script>
   </body>
 </html>

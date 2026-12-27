@@ -1,6 +1,5 @@
-import { VitrineApp, type ElementosVitrine } from './components/VitrineApp';
-import { ProdutosService } from './services/produtosService';
-import './styles.css';
+import { VitrineApp, type ElementosVitrine } from './components/VitrineApp.js';
+import { ProdutosService } from './services/produtosService.js';
 
 function obterElemento<T extends HTMLElement>(id: string): T {
   const elemento = document.getElementById(id);

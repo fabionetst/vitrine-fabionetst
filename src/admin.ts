@@ -1,8 +1,6 @@
-import { AdminApp, type ElementosAdmin } from './components/AdminApp';
-import { AdminAuthService } from './services/AdminAuthService';
-import { AdminProdutosService } from './services/AdminProdutosService';
-import './styles.css';
-import './admin.css';
+import { AdminApp, type ElementosAdmin } from './components/AdminApp.js';
+import { AdminAuthService } from './services/AdminAuthService.js';
+import { AdminProdutosService } from './services/AdminProdutosService.js';
 
 function obterElemento<T extends HTMLElement>(id: string): T {
   const elemento = document.getElementById(id);
@@ -22,6 +20,9 @@ const elementos: ElementosAdmin = {
   appShell: obterElemento<HTMLElement>('admin-app-shell'),
   userEmail: obterElemento<HTMLElement>('admin-user-email'),
   btnLogout: obterElemento<HTMLButtonElement>('btn-logout'),
+  btnRecarregar: obterElemento<HTMLButtonElement>('btn-recarregar'),
+  inputImportar: obterElemento<HTMLInputElement>('input-importar-json'),
+  statusRascunho: obterElemento<HTMLElement>('status-rascunho'),
   form: obterElemento<HTMLFormElement>('form-produto'),
   formTitulo: obterElemento<HTMLElement>('form-titulo'),
   inputId: obterElemento<HTMLInputElement>('campo-id'),
@@ -45,6 +46,6 @@ const elementos: ElementosAdmin = {
 };
 
 const authService = new AdminAuthService();
-const produtosService = new AdminProdutosService(authService);
+const produtosService = new AdminProdutosService();
 const app = new AdminApp(elementos, authService, produtosService);
 app.iniciar();

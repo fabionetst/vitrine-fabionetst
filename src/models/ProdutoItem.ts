@@ -1,4 +1,4 @@
-import type { LojaAfiliado, Produto } from '../types/produto';
+import type { LojaAfiliado, Produto } from '../types/produto.js';
 
 export interface FiltrosProduto {
   termo: string;

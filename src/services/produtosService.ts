@@ -1,7 +1,7 @@
-import { ProdutoItem } from '../models/ProdutoItem';
-import type { Produto } from '../types/produto';
+import { ProdutoItem } from '../models/ProdutoItem.js';
+import type { Produto } from '../types/produto.js';
 
-const FONTE_PRODUTOS_PADRAO = `${import.meta.env.BASE_URL}produtos.json`;
+const FONTE_PRODUTOS_PADRAO = './data/produtos.json';
 
 export interface IProdutosRepository {
   listar(signal?: AbortSignal): Promise<ProdutoItem[]>;
@@ -15,7 +15,7 @@ export class ProdutosService implements IProdutosRepository {
   }
 
   public async buscarDadosBrutos(signal?: AbortSignal): Promise<Produto[]> {
-    const resposta = await fetch(this.fonteUrl, { signal });
+    const resposta = await fetch(this.fonteUrl, { signal, cache: 'no-store' });
 
     if (!resposta.ok) {
       throw new Error(`Falha ao carregar produtos (${resposta.status})`);

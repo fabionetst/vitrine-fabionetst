@@ -1,8 +1,8 @@
-import { ProdutoItem } from '../models/ProdutoItem';
-import type { AdminAuthService } from '../services/AdminAuthService';
-import type { AdminProdutosService } from '../services/AdminProdutosService';
-import type { LojaAfiliado, Produto } from '../types/produto';
-import { Icones } from '../utils/Icones';
+import { ProdutoItem } from '../models/ProdutoItem.js';
+import type { AdminAuthService } from '../services/AdminAuthService.js';
+import type { AdminProdutosService } from '../services/AdminProdutosService.js';
+import type { LojaAfiliado, Produto } from '../types/produto.js';
+import { Icones } from '../utils/Icones.js';
 
 type TipoAviso = 'sucesso' | 'erro';
 
@@ -16,6 +16,9 @@ export interface ElementosAdmin {
   appShell: HTMLElement;
   userEmail: HTMLElement;
   btnLogout: HTMLButtonElement;
+  btnRecarregar: HTMLButtonElement;
+  inputImportar: HTMLInputElement;
+  statusRascunho: HTMLElement;
   form: HTMLFormElement;
   formTitulo: HTMLElement;
   inputId: HTMLInputElement;
@@ -44,11 +47,11 @@ export class AdminApp {
   private readonly service: AdminProdutosService;
 
   private produtos: ProdutoItem[] = [];
+  private temAlteracoesNaoExportadas = false;
   private idEmEdicao: string | null = null;
   private idConfirmandoExclusao: string | null = null;
   private idEditadoManualmente = false;
   private busca = '';
-  private salvando = false;
   private timeoutAvisoId: number | null = null;
 
   constructor(
@@ -59,10 +62,6 @@ export class AdminApp {
     this.els = elementos;
     this.auth = auth;
     this.service = service;
-
-    this.service.setOnNaoAutorizado((mensagem) => {
-      this.mostrarTelaLogin(mensagem, true);
-    });
   }
 
   public iniciar(): void {
@@ -75,9 +74,21 @@ export class AdminApp {
       this.handleLogout();
     });
 
+    this.els.btnRecarregar.addEventListener('click', () => {
+      void this.recarregarOriginal();
+    });
+
+    this.els.inputImportar.addEventListener('change', () => {
+      const arquivo = this.els.inputImportar.files?.[0];
+      if (arquivo) {
+        void this.importarJson(arquivo);
+      }
+      this.els.inputImportar.value = '';
+    });
+
     this.els.form.addEventListener('submit', (event) => {
       event.preventDefault();
-      void this.handleSubmit();
+      this.handleSubmit();
     });
 
     this.els.inputNome.addEventListener('input', () => {
@@ -100,7 +111,13 @@ export class AdminApp {
 
     this.els.btnBaixar.addEventListener('click', () => {
       this.service.baixarJson(this.produtos);
-      this.mostrarAviso('Download de produtos.json iniciado.', 'sucesso');
+      this.service.limparRascunho();
+      this.temAlteracoesNaoExportadas = false;
+      this.atualizarStatusRascunho();
+      this.mostrarAviso(
+        'Arquivo produtos.json baixado. Substitua data/produtos.json no projeto para publicar.',
+        'sucesso',
+      );
     });
 
     this.els.inputBusca.addEventListener('input', () => {
@@ -159,10 +176,12 @@ export class AdminApp {
 
   private mostrarTelaLogin(mensagem: string, isErro: boolean): void {
     this.produtos = [];
+    this.temAlteracoesNaoExportadas = false;
     this.idConfirmandoExclusao = null;
     this.limparFormulario();
     this.els.listaProdutos.replaceChildren();
     this.els.aviso.hidden = true;
+    this.els.statusRascunho.hidden = true;
     this.els.appShell.hidden = true;
     this.els.loginScreen.hidden = false;
     this.definirStatusLogin(mensagem, isErro);
@@ -193,23 +212,62 @@ export class AdminApp {
       .slice(0, 60);
   }
 
+  private atualizarStatusRascunho(): void {
+    this.els.statusRascunho.hidden = !this.temAlteracoesNaoExportadas;
+  }
+
   private async carregarProdutos(): Promise<void> {
     this.els.listaProdutos.replaceChildren(this.criarMensagemLista('Carregando produtos...'));
 
     try {
-      this.produtos = await this.service.listar();
+      const resultado = await this.service.carregarInicial();
+      this.produtos = resultado.produtos;
+      this.temAlteracoesNaoExportadas = resultado.temRascunhoLocal;
+      this.atualizarStatusRascunho();
       this.atualizarCategoriasDatalist();
       this.renderizarLista();
     } catch (err) {
       const mensagem =
-        err instanceof Error
-          ? err.message
-          : 'Não foi possível conectar à API local (/api/produtos).';
-      this.els.listaProdutos.replaceChildren(
-        this.criarMensagemLista(
-          `${mensagem}. Certifique-se de rodar o gerenciador com "npm run dev".`,
-        ),
+        err instanceof Error ? err.message : 'Não foi possível carregar data/produtos.json.';
+      this.els.listaProdutos.replaceChildren(this.criarMensagemLista(mensagem));
+      this.mostrarAviso(mensagem, 'erro');
+    }
+  }
+
+  private async recarregarOriginal(): Promise<void> {
+    try {
+      const produtos = await this.service.carregarOriginal();
+      this.service.limparRascunho();
+      this.produtos = produtos;
+      this.temAlteracoesNaoExportadas = false;
+      this.atualizarStatusRascunho();
+      this.limparFormulario();
+      this.atualizarCategoriasDatalist();
+      this.renderizarLista();
+      this.mostrarAviso('Lista restaurada a partir de data/produtos.json.', 'sucesso');
+    } catch (err) {
+      const mensagem =
+        err instanceof Error ? err.message : 'Não foi possível recarregar data/produtos.json.';
+      this.mostrarAviso(mensagem, 'erro');
+    }
+  }
+
+  private async importarJson(arquivo: File): Promise<void> {
+    try {
+      const produtos = await this.service.importarArquivo(arquivo);
+      this.produtos = produtos;
+      this.temAlteracoesNaoExportadas = true;
+      this.atualizarStatusRascunho();
+      this.limparFormulario();
+      this.atualizarCategoriasDatalist();
+      this.renderizarLista();
+      this.mostrarAviso(
+        `${produtos.length} produto(s) importado(s). Clique em "Baixar produtos.json" quando terminar.`,
+        'sucesso',
       );
+    } catch (err) {
+      const mensagem =
+        err instanceof Error ? err.message : 'Erro ao importar o arquivo JSON.';
       this.mostrarAviso(mensagem, 'erro');
     }
   }
@@ -227,7 +285,7 @@ export class AdminApp {
     this.timeoutAvisoId = window.setTimeout(() => {
       this.els.aviso.hidden = true;
       this.timeoutAvisoId = null;
-    }, 4000);
+    }, 5000);
   }
 
   private lerDadosFormulario(): Produto {
@@ -247,27 +305,34 @@ export class AdminApp {
     };
   }
 
-  private async handleSubmit(): Promise<void> {
-    if (this.salvando) {
-      return;
-    }
-
-    const dados = this.lerDadosFormulario();
-    this.definirSalvando(true);
-
+  private handleSubmit(): void {
     try {
+      const dadosBrutos = this.lerDadosFormulario();
+      const validado = this.service.validar(dadosBrutos, this.idEmEdicao ?? undefined);
+      const item = new ProdutoItem(validado);
+
       if (this.idEmEdicao) {
-        const atualizado = await this.service.atualizar(this.idEmEdicao, dados);
-        this.produtos = this.produtos.map((item) =>
-          item.id === this.idEmEdicao ? atualizado : item,
+        this.produtos = this.produtos.map((atual) =>
+          atual.id === this.idEmEdicao ? item : atual,
         );
-        this.mostrarAviso(`"${atualizado.nome}" atualizado em public/produtos.json.`, 'sucesso');
+        this.mostrarAviso(
+          `"${item.nome}" atualizado localmente. Baixe o produtos.json para publicar.`,
+          'sucesso',
+        );
       } else {
-        const criado = await this.service.criar(dados);
-        this.produtos.push(criado);
-        this.mostrarAviso(`"${criado.nome}" adicionado em public/produtos.json.`, 'sucesso');
+        if (this.produtos.some((atual) => atual.id === item.id)) {
+          throw new Error(`Já existe um produto com o ID "${item.id}".`);
+        }
+        this.produtos.push(item);
+        this.mostrarAviso(
+          `"${item.nome}" adicionado localmente. Baixe o produtos.json para publicar.`,
+          'sucesso',
+        );
       }
 
+      this.service.salvarRascunho(this.produtos);
+      this.temAlteracoesNaoExportadas = true;
+      this.atualizarStatusRascunho();
       this.atualizarCategoriasDatalist();
       this.limparFormulario();
       this.renderizarLista();
@@ -275,20 +340,6 @@ export class AdminApp {
       const mensagem =
         err instanceof Error ? err.message : 'Erro ao salvar o produto.';
       this.mostrarAviso(mensagem, 'erro');
-    } finally {
-      this.definirSalvando(false);
-    }
-  }
-
-  private definirSalvando(estado: boolean): void {
-    this.salvando = estado;
-    this.els.btnSalvar.disabled = estado;
-    if (estado) {
-      this.els.btnSalvar.textContent = 'Salvando...';
-    } else {
-      this.els.btnSalvar.textContent = this.idEmEdicao
-        ? 'Salvar alterações'
-        : 'Adicionar produto';
     }
   }
 
@@ -331,31 +382,30 @@ export class AdminApp {
     this.renderizarLista();
   }
 
-  private async excluirProduto(produto: ProdutoItem): Promise<void> {
-    try {
-      await this.service.excluir(produto.id);
-      this.produtos = this.produtos.filter((item) => item.id !== produto.id);
-      this.idConfirmandoExclusao = null;
+  private excluirProduto(produto: ProdutoItem): void {
+    this.produtos = this.produtos.filter((item) => item.id !== produto.id);
+    this.idConfirmandoExclusao = null;
 
-      if (this.idEmEdicao === produto.id) {
-        this.limparFormulario();
-      }
-
-      this.atualizarCategoriasDatalist();
-      this.renderizarLista();
-      this.mostrarAviso(`"${produto.nome}" removido de public/produtos.json.`, 'sucesso');
-    } catch (err) {
-      const mensagem =
-        err instanceof Error ? err.message : 'Erro ao excluir o produto.';
-      this.mostrarAviso(mensagem, 'erro');
+    if (this.idEmEdicao === produto.id) {
+      this.limparFormulario();
     }
+
+    this.service.salvarRascunho(this.produtos);
+    this.temAlteracoesNaoExportadas = true;
+    this.atualizarStatusRascunho();
+    this.atualizarCategoriasDatalist();
+    this.renderizarLista();
+    this.mostrarAviso(
+      `"${produto.nome}" removido localmente. Baixe o produtos.json para publicar.`,
+      'sucesso',
+    );
   }
 
   private atualizarCategoriasDatalist(): void {
     const unicas = new Set<string>();
     for (const produto of this.produtos) {
-      if (produto.categoria.trim()) {
-        unicas.add(produto.categoria.trim());
+      if (produto.categoria) {
+        unicas.add(produto.categoria);
       }
     }
 
@@ -485,8 +535,7 @@ export class AdminApp {
 
     const detalhes = document.createElement('div');
     detalhes.className = 'admin-item-detalhes';
-    const idTag = this.criarSpan(produto.id, 'admin-item-id');
-    detalhes.appendChild(idTag);
+    detalhes.appendChild(this.criarSpan(produto.id, 'admin-item-id'));
 
     if (produto.preco) {
       detalhes.appendChild(this.criarSpan(produto.preco, 'admin-item-preco'));
@@ -507,7 +556,7 @@ export class AdminApp {
       btnConfirmar.className = 'btn btn-perigo btn-sm';
       btnConfirmar.textContent = 'Confirmar';
       btnConfirmar.addEventListener('click', () => {
-        void this.excluirProduto(produto);
+        this.excluirProduto(produto);
       });
 
       const btnManter = document.createElement('button');

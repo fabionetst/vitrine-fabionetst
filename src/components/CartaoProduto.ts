@@ -1,5 +1,5 @@
-import type { ProdutoItem } from '../models/ProdutoItem';
-import { Icones } from '../utils/Icones';
+import type { ProdutoItem } from '../models/ProdutoItem.js';
+import { Icones } from '../utils/Icones.js';
 
 export type StatusCopia = 'copiado' | 'erro';
 
