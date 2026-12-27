@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gerenciador de Produtos — fabionetst</title>
+  </head>
+  <body>
+    <div id="admin-login-screen" class="login-screen">
+      <div class="login-card">
+        <span class="vitrine-badge">
+          <span class="vitrine-badge-dot" aria-hidden="true"></span>
+          Área restrita
+        </span>
+        <h1 class="login-titulo">Entrar no Gerenciador</h1>
+        <p class="login-subtitulo">
+          Use sua conta administradora para gerenciar os produtos da vitrine.
+        </p>
+
+        <form id="admin-login-form" class="admin-form">
+          <div class="campo">
+            <label for="admin-email">E-mail</label>
+            <input
+              id="admin-email"
+              type="email"
+              class="campo-input"
+              placeholder="seu-email@exemplo.com"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label for="admin-password">Senha</label>
+            <input
+              id="admin-password"
+              type="password"
+              class="campo-input"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <p id="admin-auth-status" class="login-status" role="status" aria-live="polite">
+            Verificando sessão...
+          </p>
+
+          <button id="admin-login-submit" type="submit" class="btn btn-primario">
+            Entrar
+          </button>
+          <a href="/" class="btn btn-secundario">Voltar para vitrine</a>
+        </form>
+      </div>
+    </div>
+
+    <div id="admin-app-shell" class="admin-page" hidden>
+      <header class="admin-header">
+        <div class="vitrine-header">
+          <span class="vitrine-badge">
+            <span class="vitrine-badge-dot" aria-hidden="true"></span>
+            <span id="admin-user-email">Autenticado</span>
+          </span>
+          <h1 class="vitrine-titulo">Gerenciador da Vitrine</h1>
+          <p class="vitrine-subtitulo">
+            Adicione, edite ou remova produtos direto em <code>public/produtos.json</code>.
+          </p>
+        </div>
+
+        <div class="admin-header-acoes">
+          <button id="btn-baixar-json" type="button" class="btn btn-secundario">
+            Baixar produtos.json
+          </button>
+          <a href="/" class="btn btn-primario">Ver vitrine</a>
+          <button id="btn-logout" type="button" class="btn btn-perigo-suave">
+            Sair
+          </button>
+        </div>
+      </header>
+
+      <div id="admin-aviso" class="admin-aviso" role="status" aria-live="polite" hidden></div>
+
+      <main class="admin-layout">
+        <section class="admin-painel admin-form-painel" aria-labelledby="form-titulo">
+          <h2 id="form-titulo" class="admin-painel-titulo">Novo produto</h2>
+
+          <form id="form-produto" class="admin-form">
+            <div class="campo">
+              <label for="campo-nome">Nome do produto *</label>
+              <input
+                id="campo-nome"
+                type="text"
+                class="campo-input"
+                placeholder="Ex.: Teclado Mecânico Compacto 65%"
+                required
+              />
+            </div>
+
+            <div class="campo-linha-dupla">
+              <div class="campo">
+                <label for="campo-id">ID único *</label>
+                <input
+                  id="campo-id"
+                  type="text"
+                  class="campo-input"
+                  placeholder="teclado-mecanico-65"
+                  pattern="[a-z0-9][a-z0-9-]*"
+                  title="Apenas letras minúsculas, números e hífen."
+                  required
+                />
+              </div>
+
+              <div class="campo">
+                <label for="campo-loja">Loja *</label>
+                <select id="campo-loja" class="campo-input" required>
+                  <option value="Shopee">Shopee</option>
+                  <option value="Mercado Livre">Mercado Livre</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="campo-linha-dupla">
+              <div class="campo">
+                <label for="campo-categoria">Categoria *</label>
+                <input
+                  id="campo-categoria"
+                  type="text"
+                  class="campo-input"
+                  list="lista-categorias-sugestao"
+                  placeholder="Ex.: Periféricos"
+                  required
+                />
+                <datalist id="lista-categorias-sugestao"></datalist>
+              </div>
+
+              <div class="campo">
+                <label for="campo-preco">
+                  Preço <span class="campo-opcional">(opcional)</span>
+                </label>
+                <input
+                  id="campo-preco"
+                  type="text"
+                  class="campo-input"
+                  placeholder="Ex.: R$ 189,90"
+                />
+                <span class="campo-ajuda">Só aparece na vitrine se preenchido.</span>
+              </div>
+            </div>
+
+            <div class="campo">
+              <label for="campo-destaque">
+                Selo de destaque <span class="campo-opcional">(opcional)</span>
+              </label>
+              <input
+                id="campo-destaque"
+                type="text"
+                class="campo-input"
+                placeholder="Ex.: Mais vendido, Custo-benefício"
+              />
+            </div>
+
+            <div class="campo">
+              <label for="campo-descricao">Descrição *</label>
+              <textarea
+                id="campo-descricao"
+                class="campo-input"
+                placeholder="Resumo curto do produto para o card..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="campo">
+              <label for="campo-imagem">URL da imagem *</label>
+              <input
+                id="campo-imagem"
+                type="url"
+                class="campo-input"
+                placeholder="https://..."
+                required
+              />
+              <div id="preview-imagem" class="preview-imagem"></div>
+            </div>
+
+            <div class="campo">
+              <label for="campo-link">Link de afiliado *</label>
+              <input
+                id="campo-link"
+                type="url"
+                class="campo-input"
+                placeholder="https://..."
+                required
+              />
+            </div>
+
+            <div class="form-acoes">
+              <button id="btn-salvar" type="submit" class="btn btn-primario">
+                Adicionar produto
+              </button>
+              <button id="btn-cancelar" type="button" class="btn btn-secundario" hidden>
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="admin-painel" aria-label="Produtos cadastrados">
+          <div class="admin-lista-topo">
+            <h2 class="admin-painel-titulo">Produtos cadastrados</h2>
+            <span id="contador-produtos" class="admin-contador">0 de 0</span>
+          </div>
+
+          <input
+            id="busca-admin"
+            type="search"
+            class="campo-input"
+            placeholder="Filtrar produtos por nome, categoria, loja ou preço..."
+            autocomplete="off"
+          />
+
+          <div id="lista-produtos" class="admin-lista"></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/src/admin.ts"></script>
+  </body>
+</html>

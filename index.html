@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Vitrine de recomendações Tech & Setup do @fabionetst — Shopee e Mercado Livre."
+    />
+    <title>Vitrine Tech &amp; Setup — fabionetst</title>
+  </head>
+  <body>
+    <div class="vitrine">
+      <header class="vitrine-header">
+        <span class="vitrine-badge">
+          <span class="vitrine-badge-dot" aria-hidden="true"></span>
+          @fabionetst
+        </span>
+        <h1 class="vitrine-titulo">Vitrine Tech &amp; Setup</h1>
+        <p class="vitrine-subtitulo">
+          Produtos recomendados dos vídeos curtos e redes sociais — Shopee e Mercado Livre.
+        </p>
+      </header>
+
+      <section class="controles" aria-label="Busca e filtros da vitrine">
+        <div class="busca-wrapper">
+          <label for="busca-produtos" class="sr-only">Buscar produtos</label>
+          <span id="icone-busca" class="busca-icone"></span>
+          <input
+            id="busca-produtos"
+            type="search"
+            class="busca-input"
+            placeholder="Buscar por nome, categoria, loja ou destaque..."
+            autocomplete="off"
+          />
+          <button
+            id="btn-limpar-busca"
+            type="button"
+            class="busca-limpar"
+            aria-label="Limpar busca"
+            hidden
+          ></button>
+        </div>
+
+        <div class="filtros-grupo">
+          <span class="filtros-label" id="label-categorias">Categoria</span>
+          <div
+            id="lista-categorias"
+            class="chips-lista"
+            role="group"
+            aria-labelledby="label-categorias"
+          ></div>
+        </div>
+
+        <div class="filtros-grupo">
+          <span class="filtros-label" id="label-lojas">Loja</span>
+          <div
+            id="lista-lojas"
+            class="chips-lista"
+            role="group"
+            aria-labelledby="label-lojas"
+          ></div>
+        </div>
+      </section>
+
+      <div id="anuncio-copia" class="sr-only" role="status" aria-live="polite"></div>
+
+      <main id="conteudo-principal"></main>
+
+      <aside class="projeto-destaque" aria-label="Outro projeto de fabionetst">
+        <div class="projeto-destaque-info">
+          <span class="projeto-destaque-label">Outro projeto</span>
+          <h2 class="projeto-destaque-titulo">Simuladores de Loterias</h2>
+          <p class="projeto-destaque-descricao">
+            Curte estatísticas? Monte jogos de Lotofácil, Mega-Sena, Quina e Lotomania e
+            confira o histórico no meu outro site.
+          </p>
+        </div>
+        <a
+          href="https://fabionetst.github.io/loterias/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secundario projeto-destaque-link"
+          aria-label="Acessar Simuladores de Loterias (abre em nova janela)"
+        >
+          <span>Acessar Loterias</span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 3h6v6" />
+            <path d="M10 14 21 3" />
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          </svg>
+        </a>
+      </aside>
+
+      <footer class="vitrine-footer">
+        <p>Links de afiliado — comprar por eles apoia o canal sem custo extra para você.</p>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
