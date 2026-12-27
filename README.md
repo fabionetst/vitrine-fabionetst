@@ -62,12 +62,26 @@ python3 -m http.server 8000
 - **Vitrine:** `http://localhost:8000/index.html`
 - **Gerenciador:** `http://localhost:8000/admin.html`
 
+## Validação e testes
+
+Antes de publicar alterações no catálogo, execute:
+
+```bash
+npm run validate
+npm test
+```
+
+O comando `validate` verifica o build e o conteúdo de `data/produtos.json`, incluindo campos obrigatórios, lojas, URLs e IDs duplicados.
+
 ## Gerenciador de Produtos (`admin.html`)
 Por ser um site 100% estático, o navegador não sobrescreve arquivos do projeto diretamente:
+O login administrativo controla apenas o acesso à interface do gerenciador neste navegador. Ele não altera o modelo estático nem publica o catálogo automaticamente.
+
 1. Acesse `admin.html` e entre com sua conta administradora.
 2. Adicione, edite, altere/remova preço ou exclua produtos (rascunho salvo automaticamente no navegador).
 3. Clique em **Baixar produtos.json** e substitua `data/produtos.json` no repositório.
-4. Faça `git commit` e `git push`.
+4. Execute `npm run validate`.
+5. Faça `git commit` e `git push`.
 
 ## Deploy no GitHub Pages
 Todos os caminhos são relativos (`./css/...`, `./js/...`, `./data/produtos.json`), então **funciona direto no GitHub Pages** sem bundler nem GitHub Actions de build:

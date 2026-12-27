@@ -1,52 +1,12 @@
 [
   {
-    "id": "teclado-mecanico-65",
-    "nome": "Teclado Mecânico Compacto 65%",
-    "categoria": "Periféricos",
-    "loja": "Shopee",
-    "preco": "R$ 189,90",
-    "destaque": "Custo-benefício",
-    "descricao": "Layout compacto para liberar espaço na mesa, teclas PBT e conexão USB-C removível.",
-    "imagem": "https://placehold.co/640x480/0f172a/38bdf8?text=Teclado+65%25",
-    "link": "https://shopee.com.br"
-  },
-  {
-    "id": "mouse-sem-fio-leve",
-    "nome": "Mouse Gamer Sem Fio Ultraleve",
+    "id": "extensao-eletrica-bivolt-filtro-de-linha-regua-7-tomada",
+    "nome": "Extensão Elétrica Bivolt Filtro De Linha Régua 7 Tomada",
     "categoria": "Periféricos",
     "loja": "Mercado Livre",
-    "preco": "R$ 249,00",
-    "destaque": "Mais vendido",
-    "descricao": "Sensor preciso, peso reduzido para longas sessões e bateria de longa duração.",
-    "imagem": "https://placehold.co/640x480/0f172a/facc15?text=Mouse+Sem+Fio",
-    "link": "https://www.mercadolivre.com.br"
-  },
-  {
-    "id": "barra-luz-monitor",
-    "nome": "Barra de Luz LED para Monitor",
-    "categoria": "Iluminação",
-    "loja": "Shopee",
-    "descricao": "Ilumina a mesa sem gerar reflexo na tela, com ajuste de temperatura e brilho.",
-    "imagem": "https://placehold.co/640x480/0f172a/fb6445?text=Light+Bar",
-    "link": "https://shopee.com.br"
-  },
-  {
-    "id": "microfone-usb-mesa",
-    "nome": "Microfone Condensador USB de Mesa",
-    "categoria": "Áudio",
-    "loja": "Mercado Livre",
-    "destaque": "Para vídeos",
-    "descricao": "Plug and play para gravações, reuniões e lives, com controle de ganho integrado.",
-    "imagem": "https://placehold.co/640x480/0f172a/facc15?text=Microfone+USB",
-    "link": "https://www.mercadolivre.com.br"
-  },
-  {
-    "id": "organizador-cabos-mesa",
-    "nome": "Calha Organizadora de Cabos para Mesa",
-    "categoria": "Organização",
-    "loja": "Shopee",
-    "descricao": "Mantém régua de energia e cabos escondidos sob o tampo para um setup limpo.",
-    "imagem": "https://placehold.co/640x480/0f172a/38bdf8?text=Organizador+de+Cabos",
-    "link": "https://shopee.com.br"
+    "destaque": "Mais Vendido",
+    "descricao": "O que você precisa saber sobre este produto\nComprimento do cabo: 2 m.\nVoltagem: 127/220V.\nFrequência de 50/60Hz.\nPossui potência de 2.4 kW.\nTomada tipo Padrão brasileiro + tomada universal.\nInclui as seguintes portas e conectores: 4 portas USB + tomadas 3 pinos + tomada universal.",
+    "imagem": "./imgs/extensao_eletrica_filtro.webp",
+    "link": "https://meli.la/2CYwPJx"
   }
 ]

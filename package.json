@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "validate": "npm run build && node scripts/validar-produtos.mjs",
+    "test": "npm run build && node --test test/*.test.js"
   },
   "devDependencies": {
     "typescript": "~5.7.2"

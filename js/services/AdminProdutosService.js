@@ -1,65 +1,13 @@
 import { ProdutoItem } from '../models/ProdutoItem.js';
+import { imagemValida, validarProduto, } from '../utils/ProdutoValidacao.js';
 const FONTE_PRODUTOS = './data/produtos.json';
 const DRAFT_STORAGE_KEY = 'vitrine-admin-draft-v1';
-const LOJAS_VALIDAS = new Set(['Shopee', 'Mercado Livre']);
-const ID_REGEX = /^[a-z0-9][a-z0-9-]*$/;
 export class AdminProdutosService {
-    urlHttpValida(valor) {
-        try {
-            const parsed = new URL(valor);
-            return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-        }
-        catch {
-            return false;
-        }
+    imagemValida(valor) {
+        return imagemValida(valor);
     }
     validar(dados, idForcado) {
-        if (!dados || typeof dados !== 'object') {
-            throw new Error('Dados do produto inválidos.');
-        }
-        const bruto = dados;
-        const texto = (campo) => typeof bruto[campo] === 'string' ? bruto[campo].trim() : '';
-        const id = idForcado ?? texto('id');
-        const nome = texto('nome');
-        const categoria = texto('categoria');
-        const loja = texto('loja');
-        const descricao = texto('descricao');
-        const imagem = texto('imagem');
-        const link = texto('link');
-        const preco = texto('preco');
-        const destaque = texto('destaque');
-        if (!id || !ID_REGEX.test(id)) {
-            throw new Error('ID inválido. Use apenas letras minúsculas, números e hífen (ex.: teclado-65).');
-        }
-        if (!nome) {
-            throw new Error('Informe o nome do produto.');
-        }
-        if (!categoria) {
-            throw new Error('Informe a categoria.');
-        }
-        if (!LOJAS_VALIDAS.has(loja)) {
-            throw new Error('Loja inválida. Escolha Shopee ou Mercado Livre.');
-        }
-        if (!descricao) {
-            throw new Error('Informe a descrição.');
-        }
-        if (!imagem || !this.urlHttpValida(imagem)) {
-            throw new Error('Informe uma URL de imagem válida (http:// ou https://).');
-        }
-        if (!link || !this.urlHttpValida(link)) {
-            throw new Error('Informe um link de afiliado válido (http:// ou https://).');
-        }
-        return {
-            id,
-            nome,
-            categoria,
-            loja,
-            ...(preco ? { preco } : {}),
-            ...(destaque ? { destaque } : {}),
-            descricao,
-            imagem,
-            link,
-        };
+        return validarProduto(dados, idForcado);
     }
     serializarLista(produtos) {
         return produtos.map((item) => ({
@@ -95,17 +43,19 @@ export class AdminProdutosService {
         try {
             const lista = this.serializarLista(produtos);
             window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(lista));
+            return true;
         }
         catch {
-            // Ignora erro caso localStorage esteja indisponível.
+            return false;
         }
     }
     limparRascunho() {
         try {
             window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+            return true;
         }
         catch {
-            // Ignora erro caso localStorage esteja indisponível.
+            return false;
         }
     }
     async carregarOriginal(signal) {
@@ -148,7 +98,6 @@ export class AdminProdutosService {
             ids.add(validado.id);
             return new ProdutoItem(validado);
         });
-        this.salvarRascunho(produtos);
         return produtos;
     }
     baixarJson(produtos) {

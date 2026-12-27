@@ -111,13 +111,20 @@ export class AdminApp {
 
     this.els.btnBaixar.addEventListener('click', () => {
       this.service.baixarJson(this.produtos);
-      this.service.limparRascunho();
-      this.temAlteracoesNaoExportadas = false;
+      const rascunhoLimpo = this.service.limparRascunho();
+      this.temAlteracoesNaoExportadas = !rascunhoLimpo;
       this.atualizarStatusRascunho();
-      this.mostrarAviso(
-        'Arquivo produtos.json baixado. Substitua data/produtos.json no projeto para publicar.',
-        'sucesso',
-      );
+      if (rascunhoLimpo) {
+        this.mostrarAviso(
+          'Arquivo produtos.json baixado. Substitua data/produtos.json no projeto para publicar.',
+          'sucesso',
+        );
+      } else {
+        this.mostrarAviso(
+          'Arquivo baixado, mas não foi possível limpar o rascunho deste navegador.',
+          'erro',
+        );
+      }
     });
 
     this.els.inputBusca.addEventListener('input', () => {
@@ -237,14 +244,21 @@ export class AdminApp {
   private async recarregarOriginal(): Promise<void> {
     try {
       const produtos = await this.service.carregarOriginal();
-      this.service.limparRascunho();
+      const rascunhoLimpo = this.service.limparRascunho();
       this.produtos = produtos;
-      this.temAlteracoesNaoExportadas = false;
+      this.temAlteracoesNaoExportadas = !rascunhoLimpo;
       this.atualizarStatusRascunho();
       this.limparFormulario();
       this.atualizarCategoriasDatalist();
       this.renderizarLista();
-      this.mostrarAviso('Lista restaurada a partir de data/produtos.json.', 'sucesso');
+      if (rascunhoLimpo) {
+        this.mostrarAviso('Lista restaurada a partir de data/produtos.json.', 'sucesso');
+      } else {
+        this.mostrarAviso(
+          'Lista restaurada nesta sessão, mas não foi possível limpar o rascunho salvo.',
+          'erro',
+        );
+      }
     } catch (err) {
       const mensagem =
         err instanceof Error ? err.message : 'Não foi possível recarregar data/produtos.json.';
@@ -256,15 +270,23 @@ export class AdminApp {
     try {
       const produtos = await this.service.importarArquivo(arquivo);
       this.produtos = produtos;
+      const rascunhoSalvo = this.service.salvarRascunho(produtos);
       this.temAlteracoesNaoExportadas = true;
       this.atualizarStatusRascunho();
       this.limparFormulario();
       this.atualizarCategoriasDatalist();
       this.renderizarLista();
-      this.mostrarAviso(
-        `${produtos.length} produto(s) importado(s). Clique em "Baixar produtos.json" quando terminar.`,
-        'sucesso',
-      );
+      if (rascunhoSalvo) {
+        this.mostrarAviso(
+          `${produtos.length} produto(s) importado(s). Clique em "Baixar produtos.json" quando terminar.`,
+          'sucesso',
+        );
+      } else {
+        this.mostrarAviso(
+          `${produtos.length} produto(s) importado(s) nesta sessão, mas o rascunho não pôde ser salvo neste navegador.`,
+          'erro',
+        );
+      }
     } catch (err) {
       const mensagem =
         err instanceof Error ? err.message : 'Erro ao importar o arquivo JSON.';
@@ -310,32 +332,39 @@ export class AdminApp {
       const dadosBrutos = this.lerDadosFormulario();
       const validado = this.service.validar(dadosBrutos, this.idEmEdicao ?? undefined);
       const item = new ProdutoItem(validado);
+      const estavaEditando = this.idEmEdicao !== null;
 
-      if (this.idEmEdicao) {
+      if (estavaEditando) {
         this.produtos = this.produtos.map((atual) =>
           atual.id === this.idEmEdicao ? item : atual,
-        );
-        this.mostrarAviso(
-          `"${item.nome}" atualizado localmente. Baixe o produtos.json para publicar.`,
-          'sucesso',
         );
       } else {
         if (this.produtos.some((atual) => atual.id === item.id)) {
           throw new Error(`Já existe um produto com o ID "${item.id}".`);
         }
         this.produtos.push(item);
-        this.mostrarAviso(
-          `"${item.nome}" adicionado localmente. Baixe o produtos.json para publicar.`,
-          'sucesso',
-        );
       }
 
-      this.service.salvarRascunho(this.produtos);
+      const rascunhoSalvo = this.service.salvarRascunho(this.produtos);
       this.temAlteracoesNaoExportadas = true;
       this.atualizarStatusRascunho();
       this.atualizarCategoriasDatalist();
       this.limparFormulario();
       this.renderizarLista();
+
+      if (rascunhoSalvo) {
+        this.mostrarAviso(
+          estavaEditando
+            ? `"${item.nome}" atualizado localmente. Baixe o produtos.json para publicar.`
+            : `"${item.nome}" adicionado localmente. Baixe o produtos.json para publicar.`,
+          'sucesso',
+        );
+      } else {
+        this.mostrarAviso(
+          `"${item.nome}" foi alterado nesta sessão, mas o rascunho não pôde ser salvo neste navegador.`,
+          'erro',
+        );
+      }
     } catch (err) {
       const mensagem =
         err instanceof Error ? err.message : 'Erro ao salvar o produto.';
@@ -390,15 +419,22 @@ export class AdminApp {
       this.limparFormulario();
     }
 
-    this.service.salvarRascunho(this.produtos);
+    const rascunhoSalvo = this.service.salvarRascunho(this.produtos);
     this.temAlteracoesNaoExportadas = true;
     this.atualizarStatusRascunho();
     this.atualizarCategoriasDatalist();
     this.renderizarLista();
-    this.mostrarAviso(
-      `"${produto.nome}" removido localmente. Baixe o produtos.json para publicar.`,
-      'sucesso',
-    );
+    if (rascunhoSalvo) {
+      this.mostrarAviso(
+        `"${produto.nome}" removido localmente. Baixe o produtos.json para publicar.`,
+        'sucesso',
+      );
+    } else {
+      this.mostrarAviso(
+        `"${produto.nome}" foi removido nesta sessão, mas o rascunho não pôde ser salvo neste navegador.`,
+        'erro',
+      );
+    }
   }
 
   private atualizarCategoriasDatalist(): void {
@@ -429,16 +465,11 @@ export class AdminApp {
       return;
     }
 
-    let valida = false;
-    try {
-      const parsed = new URL(url);
-      valida = parsed.protocol === 'https:' || parsed.protocol === 'http:';
-    } catch {
-      valida = false;
-    }
-
-    if (!valida) {
-      this.els.previewImagem.append(Icones.alerta(20), this.criarSpan('URL inválida'));
+    if (!this.service.imagemValida(url)) {
+      this.els.previewImagem.append(
+        Icones.alerta(20),
+        this.criarSpan('URL ou caminho de imagem inválido'),
+      );
       return;
     }
 

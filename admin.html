@@ -17,6 +17,7 @@
         <h1 class="login-titulo">Entrar no Gerenciador</h1>
         <p class="login-subtitulo">
           Use sua conta administradora para gerenciar os produtos da vitrine.
+          As alterações ficam como rascunho neste navegador até serem baixadas e publicadas no repositório.
         </p>
 
         <form id="admin-login-form" class="admin-form">
@@ -191,14 +192,18 @@
             </div>
 
             <div class="campo">
-              <label for="campo-imagem">URL da imagem *</label>
+              <label for="campo-imagem">Imagem (URL ou caminho local) *</label>
               <input
                 id="campo-imagem"
-                type="url"
+                type="text"
                 class="campo-input"
-                placeholder="https://..."
+                placeholder="https://... ou ./imgs/produto.webp"
                 required
               />
+              <span class="campo-ajuda">
+                Use uma URL completa ou o caminho da pasta <code>imgs/</code> (ex.:
+                <code>./imgs/produto.webp</code>).
+              </span>
               <div id="preview-imagem" class="preview-imagem"></div>
             </div>
 

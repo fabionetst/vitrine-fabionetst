@@ -1,10 +1,12 @@
 import { ProdutoItem } from '../models/ProdutoItem.js';
-import type { LojaAfiliado, Produto } from '../types/produto.js';
+import type { Produto } from '../types/produto.js';
+import {
+  imagemValida,
+  validarProduto,
+} from '../utils/ProdutoValidacao.js';
 
 const FONTE_PRODUTOS = './data/produtos.json';
 const DRAFT_STORAGE_KEY = 'vitrine-admin-draft-v1';
-const LOJAS_VALIDAS = new Set<LojaAfiliado>(['Shopee', 'Mercado Livre']);
-const ID_REGEX = /^[a-z0-9][a-z0-9-]*$/;
 
 export interface ResultadoCargaAdmin {
   produtos: ProdutoItem[];
@@ -12,69 +14,12 @@ export interface ResultadoCargaAdmin {
 }
 
 export class AdminProdutosService {
-  private urlHttpValida(valor: string): boolean {
-    try {
-      const parsed = new URL(valor);
-      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-    } catch {
-      return false;
-    }
+  public imagemValida(valor: string): boolean {
+    return imagemValida(valor);
   }
 
   public validar(dados: unknown, idForcado?: string): Produto {
-    if (!dados || typeof dados !== 'object') {
-      throw new Error('Dados do produto inválidos.');
-    }
-
-    const bruto = dados as Record<string, unknown>;
-    const texto = (campo: string): string =>
-      typeof bruto[campo] === 'string' ? (bruto[campo] as string).trim() : '';
-
-    const id = idForcado ?? texto('id');
-    const nome = texto('nome');
-    const categoria = texto('categoria');
-    const loja = texto('loja') as LojaAfiliado;
-    const descricao = texto('descricao');
-    const imagem = texto('imagem');
-    const link = texto('link');
-    const preco = texto('preco');
-    const destaque = texto('destaque');
-
-    if (!id || !ID_REGEX.test(id)) {
-      throw new Error(
-        'ID inválido. Use apenas letras minúsculas, números e hífen (ex.: teclado-65).',
-      );
-    }
-    if (!nome) {
-      throw new Error('Informe o nome do produto.');
-    }
-    if (!categoria) {
-      throw new Error('Informe a categoria.');
-    }
-    if (!LOJAS_VALIDAS.has(loja)) {
-      throw new Error('Loja inválida. Escolha Shopee ou Mercado Livre.');
-    }
-    if (!descricao) {
-      throw new Error('Informe a descrição.');
-    }
-    if (!imagem || !this.urlHttpValida(imagem)) {
-      throw new Error('Informe uma URL de imagem válida (http:// ou https://).');
-    }
-    if (!link || !this.urlHttpValida(link)) {
-      throw new Error('Informe um link de afiliado válido (http:// ou https://).');
-    }
-
-    return {
-      id,
-      nome,
-      categoria,
-      loja,
-      ...(preco ? { preco } : {}),
-      ...(destaque ? { destaque } : {}),
-      descricao,
-      imagem,
-      link,
-    };
+    return validarProduto(dados, idForcado);
   }
 
   private serializarLista(produtos: readonly ProdutoItem[]): Produto[] {
@@ -108,20 +53,22 @@ export class AdminProdutosService {
     }
   }
 
-  public salvarRascunho(produtos: readonly ProdutoItem[]): void {
+  public salvarRascunho(produtos: readonly ProdutoItem[]): boolean {
     try {
       const lista = this.serializarLista(produtos);
       window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(lista));
+      return true;
     } catch {
-      // Ignora erro caso localStorage esteja indisponível.
+      return false;
     }
   }
 
-  public limparRascunho(): void {
+  public limparRascunho(): boolean {
     try {
       window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+      return true;
     } catch {
-      // Ignora erro caso localStorage esteja indisponível.
+      return false;
     }
   }
 
@@ -172,7 +119,6 @@ export class AdminProdutosService {
       return new ProdutoItem(validado);
     });
 
-    this.salvarRascunho(produtos);
     return produtos;
   }
 

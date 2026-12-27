@@ -1,5 +1,6 @@
 import { ProdutoItem } from '../models/ProdutoItem.js';
 import type { Produto } from '../types/produto.js';
+import { validarProduto } from '../utils/ProdutoValidacao.js';
 
 const FONTE_PRODUTOS_PADRAO = './data/produtos.json';
 
@@ -22,7 +23,24 @@ export class ProdutosService implements IProdutosRepository {
     }
 
     const dados: unknown = await resposta.json();
-    return Array.isArray(dados) ? (dados as Produto[]) : [];
+    if (!Array.isArray(dados)) {
+      throw new Error('O arquivo data/produtos.json deve conter uma lista de produtos.');
+    }
+
+    const ids = new Set<string>();
+    return dados.map((item, indice) => {
+      try {
+        const validado = validarProduto(item);
+        if (ids.has(validado.id)) {
+          throw new Error(`ID duplicado: "${validado.id}".`);
+        }
+        ids.add(validado.id);
+        return validado;
+      } catch (err) {
+        const mensagem = err instanceof Error ? err.message : 'Dados inválidos.';
+        throw new Error(`Produto ${indice + 1}: ${mensagem}`);
+      }
+    });
   }
 
   public async listar(signal?: AbortSignal): Promise<ProdutoItem[]> {
